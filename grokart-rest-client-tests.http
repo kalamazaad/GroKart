@@ -1,0 +1,287 @@
+### ==============================================================================
+### GROKART LOGISTICS - REST CLIENT TESTING SUITE
+### Base Gateway URL: http://localhost:8080 (Single Gateway Entry Point)
+### PostgreSQL Database: grokart (Port 5432)
+### ==============================================================================
+
+@baseUrl = http://localhost:8080
+@eurekaUrl = http://localhost:9000
+
+# Variables to store tokens after login (Copy-paste the token string from login response)
+@adminToken = YOUR_ADMIN_TOKEN_HERE
+@customerToken = YOUR_CUSTOMER_TOKEN_HERE
+
+### ==============================================================================
+### 0. SERVICE DISCOVERY (EUREKA SERVER)
+### ==============================================================================
+
+### Check Eureka Apps Registry (Verifies all 6 microservices are UP)
+GET {{eurekaUrl}}/eureka/apps
+Accept: application/json
+
+
+### ==============================================================================
+### 1. AUTHENTICATION & USER SERVICE (/auth, /users)
+### ==============================================================================
+
+### 1.1 Register ADMIN User
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "GroKart Admin",
+  "email": "admin@grokart.com",
+  "password": "Admin@123",
+  "role": "ADMIN"
+}
+
+### 1.2 Register CUSTOMER User
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Rahul Customer",
+  "email": "rahul@grokart.com",
+  "password": "Customer@123",
+  "role": "CUSTOMER"
+}
+
+### 1.3 Login as ADMIN (Copy "token" from response into @adminToken above)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@grokart.com",
+  "password": "Admin@123"
+}
+
+### 1.4 Login as CUSTOMER (Copy "token" from response into @customerToken above)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "rahul@grokart.com",
+  "password": "Customer@123"
+}
+
+### 1.5 [ADMIN ONLY] Get All Registered Users
+GET {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+
+### 1.6 [SECURITY TEST - FORBIDDEN 403] Customer Attempting to Access /users
+GET {{baseUrl}}/users
+Authorization: Bearer {{customerToken}}
+
+### 1.7 [AUTHENTICATED] Get User by ID (User 1)
+GET {{baseUrl}}/users/1
+Authorization: Bearer {{adminToken}}
+
+
+### ==============================================================================
+### 2. PRODUCT SERVICE (/products)
+### ==============================================================================
+
+### 2.1 [ADMIN ONLY] Create Product 1 (A2 Milk)
+POST {{baseUrl}}/products
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "name": "A2 Fresh Whole Milk 1L",
+  "category": "Dairy",
+  "price": 65.00,
+  "stockQuantity": 50
+}
+
+### 2.2 [ADMIN ONLY] Create Product 2 (Multigrain Bread)
+POST {{baseUrl}}/products
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "name": "Artisan Multigrain Bread 400g",
+  "category": "Bakery",
+  "price": 45.00,
+  "stockQuantity": 30
+}
+
+### 2.3 [AUTHENTICATED] View All Catalog Products
+GET {{baseUrl}}/products
+Authorization: Bearer {{customerToken}}
+
+### 2.4 [AUTHENTICATED] View Product by ID (Product 1)
+GET {{baseUrl}}/products/1
+Authorization: Bearer {{customerToken}}
+
+### 2.5 [ADMIN ONLY] Update Product (Product 1 Price Update)
+PUT {{baseUrl}}/products/1
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "name": "A2 Fresh Whole Milk 1L (Organic)",
+  "category": "Dairy",
+  "price": 68.00,
+  "stockQuantity": 60
+}
+
+
+### ==============================================================================
+### 3. INVENTORY SERVICE (/inventory) - DARK STORE STOCK
+### ==============================================================================
+
+### 3.1 [ADMIN ONLY] Initialize Dark-Store Inventory for Product 1 (Milk)
+POST {{baseUrl}}/inventory
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "productId": 1,
+  "availableQuantity": 100
+}
+
+### 3.2 [ADMIN ONLY] Initialize Dark-Store Inventory for Product 2 (Bread)
+POST {{baseUrl}}/inventory
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "productId": 2,
+  "availableQuantity": 50
+}
+
+### 3.3 [AUTHENTICATED] Check Stock Level for Product 1
+GET {{baseUrl}}/inventory/1
+Authorization: Bearer {{customerToken}}
+
+### 3.4 [ADMIN ONLY] View All Dark-Store Stock Levels
+GET {{baseUrl}}/inventory
+Authorization: Bearer {{adminToken}}
+
+### 3.5 [ADMIN ONLY] Restock Inventory for Product 1 (Manual Restock)
+PUT {{baseUrl}}/inventory/1
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "availableQuantity": 120
+}
+
+
+### ==============================================================================
+### 4. ORDER SERVICE (/orders) - SAGA CHECKOUT & STOCK RESERVATION
+### ==============================================================================
+
+### 4.1 [CUSTOMER] Place Order (Checkout: 2x Milk + 1x Bread)
+# Order Service verifies price via Product Service and reserves stock via Inventory Service
+POST {{baseUrl}}/orders
+Content-Type: application/json
+Authorization: Bearer {{customerToken}}
+
+{
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 2
+    },
+    {
+      "productId": 2,
+      "quantity": 1
+    }
+  ]
+}
+
+### 4.2 Verify Stock Automatically Decremented in Inventory (Product 1)
+GET {{baseUrl}}/inventory/1
+Authorization: Bearer {{customerToken}}
+
+### 4.3 [NEGATIVE TEST] Place Order With Insufficient Stock (9999 units)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+Authorization: Bearer {{customerToken}}
+
+{
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 9999
+    }
+  ]
+}
+
+### 4.4 [CUSTOMER] View My Own Order History
+GET {{baseUrl}}/orders/my
+Authorization: Bearer {{customerToken}}
+
+### 4.5 [ADMIN ONLY] View All System Orders Across All Customers
+GET {{baseUrl}}/orders
+Authorization: Bearer {{adminToken}}
+
+### 4.6 [CUSTOMER] Cancel Order 1 (Compensation Saga: Releases reserved stock back)
+POST {{baseUrl}}/orders/1/cancel
+Authorization: Bearer {{customerToken}}
+
+### 4.7 Verify Stock Restored in Inventory after Cancellation (Product 1)
+GET {{baseUrl}}/inventory/1
+Authorization: Bearer {{customerToken}}
+
+
+### ==============================================================================
+### 5. STOCK REFILL & NOTIFICATION SERVICE (/notifications)
+### ==============================================================================
+
+### 5.1 [ADMIN ONLY] View All Notifications & Refill Logs
+GET {{baseUrl}}/notifications
+Authorization: Bearer {{adminToken}}
+
+### 5.2 [ADMIN ONLY] View Active (Unresolved) Low Stock Alerts
+GET {{baseUrl}}/notifications/active
+Authorization: Bearer {{adminToken}}
+
+### 5.3 [SIMULATION / INTERNAL] Manually Trigger Low Stock Alert for Product 1
+POST {{baseUrl}}/notifications/trigger-low-stock
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "productName": "A2 Fresh Whole Milk 1L",
+  "currentQuantity": 4,
+  "threshold": 10
+}
+
+### 5.4 [CUSTOMER] Subscribe to "Notify Me When Refilled" for Product 1
+POST {{baseUrl}}/notifications/subscribe
+Content-Type: application/json
+Authorization: Bearer {{customerToken}}
+
+{
+  "productId": 1
+}
+
+### 5.5 [CUSTOMER] View My Active Refill Subscriptions
+GET {{baseUrl}}/notifications/subscriptions/my
+Authorization: Bearer {{customerToken}}
+
+### 5.6 [ADMIN ONLY] Acknowledge Refill Alert (ID: 1)
+PUT {{baseUrl}}/notifications/1/acknowledge
+Authorization: Bearer {{adminToken}}
+
+### 5.7 [SIMULATION / RESTOCK] Trigger Stock Replenished (Resolves alerts + notifies subscribers)
+POST {{baseUrl}}/notifications/trigger-restocked
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "newQuantity": 100
+}
+
+
+### ==============================================================================
+### 6. DIRECT PORTS TESTING (If executing without API Gateway)
+### ==============================================================================
+### User Service:                  http://localhost:8081/auth/login
+### Product Service:               http://localhost:8082/products
+### Order Service:                 http://localhost:8083/orders
+### Inventory Service:             http://localhost:8084/inventory
+### Stock Notification Service:    http://localhost:8085/notifications
+### ==============================================================================

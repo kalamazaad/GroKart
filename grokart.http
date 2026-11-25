@@ -1,0 +1,287 @@
+### ==============================================================================
+### GROKART MICROSERVICES - COMPLETE CRUD & REST CLIENT SUITE
+### All requests route through API Gateway at http://localhost:8080
+### NO COPY-PASTING REQUIRED: Tokens are automatically passed between requests!
+### ==============================================================================
+
+@baseUrl = http://localhost:8080
+@eurekaUrl = http://localhost:9000
+
+
+### ==============================================================================
+### 0. SERVICE DISCOVERY (EUREKA)
+### ==============================================================================
+
+### 0.1 Check Eureka Registry (Verifies all 6 microservices are UP)
+GET {{eurekaUrl}}/eureka/apps
+Accept: application/json
+
+
+### ==============================================================================
+### 1. USER CRUD OPERATIONS (/auth, /users)
+### ==============================================================================
+
+### 1.1 [CREATE] Register Store ADMIN
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "GroKart Admin",
+  "email": "admin@grokart.com",
+  "password": "Admin@123",
+  "role": "ADMIN"
+}
+
+### 1.2 [CREATE] Register CUSTOMER User
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Rahul Customer",
+  "email": "rahul@grokart.com",
+  "password": "Customer@123",
+  "role": "CUSTOMER"
+}
+
+### 1.3 [AUTH] Login as ADMIN (Captures token automatically for subsequent requests)
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@grokart.com",
+  "password": "Admin@123"
+}
+
+### 1.4 [AUTH] Login as CUSTOMER (Captures token automatically for subsequent requests)
+# @name customerLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "rahul@grokart.com",
+  "password": "Customer@123"
+}
+
+### 1.5 [READ ALL - ADMIN] Get All Registered Users
+GET {{baseUrl}}/users
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### 1.6 [READ BY ID] Get User by ID (User 1)
+GET {{baseUrl}}/users/1
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### 1.7 [UPDATE - ADMIN] Update User Details (User 2)
+PUT {{baseUrl}}/users/2
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+{
+  "name": "Rahul Sharma (Updated)",
+  "role": "CUSTOMER"
+}
+
+### 1.8 [SECURITY TEST - 403 FORBIDDEN] Customer Accessing Admin Directory
+GET {{baseUrl}}/users
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+### 1.9 [DELETE - ADMIN] Delete User by ID (Optional test: Deletes user 999 or specified ID)
+DELETE {{baseUrl}}/users/999
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+
+### ==============================================================================
+### 2. PRODUCT CRUD OPERATIONS (/products)
+### ==============================================================================
+
+### 2.1 [CREATE - ADMIN] Create Product 1 (A2 Milk)
+POST {{baseUrl}}/products
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+{
+  "name": "A2 Fresh Whole Milk 1L",
+  "category": "Dairy",
+  "price": 65.00,
+  "stockQuantity": 50
+}
+
+### 2.2 [CREATE - ADMIN] Create Product 2 (Multigrain Bread)
+POST {{baseUrl}}/products
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+{
+  "name": "Artisan Multigrain Bread 400g",
+  "category": "Bakery",
+  "price": 45.00,
+  "stockQuantity": 30
+}
+
+### 2.3 [READ ALL] View All Catalog Products
+GET {{baseUrl}}/products
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+### 2.4 [READ BY ID] View Product by ID (Product 1)
+GET {{baseUrl}}/products/1
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+### 2.5 [UPDATE - ADMIN] Update Product (Product 1 Price & Name Update)
+PUT {{baseUrl}}/products/1
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+{
+  "name": "A2 Fresh Whole Milk 1L (Organic)",
+  "category": "Dairy",
+  "price": 68.00,
+  "stockQuantity": 60
+}
+
+### 2.6 [DELETE - ADMIN] Delete Product by ID (Optional test: Deletes product 999)
+DELETE {{baseUrl}}/products/999
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+
+### ==============================================================================
+### 3. INVENTORY CRUD OPERATIONS (/inventory)
+### ==============================================================================
+
+### 3.1 [CREATE - ADMIN] Initialize Stock for Product 1 (Milk - 100 units)
+POST {{baseUrl}}/inventory
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+{
+  "productId": 1,
+  "availableQuantity": 100
+}
+
+### 3.2 [CREATE - ADMIN] Initialize Stock for Product 2 (Bread - 50 units)
+POST {{baseUrl}}/inventory
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+{
+  "productId": 2,
+  "availableQuantity": 50
+}
+
+### 3.3 [READ ALL - ADMIN] View All Dark-Store Stock Levels
+GET {{baseUrl}}/inventory
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### 3.4 [READ BY ID] Check Stock Level for Product 1
+GET {{baseUrl}}/inventory/1
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+### 3.5 [UPDATE - ADMIN] Restock Inventory for Product 1 (Manual Restock to 120 units)
+PUT {{baseUrl}}/inventory/1
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+{
+  "availableQuantity": 120
+}
+
+### 3.6 [DELETE - ADMIN] Delete Inventory Record by Product ID (Optional test)
+DELETE {{baseUrl}}/inventory/999
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+
+### ==============================================================================
+### 4. ORDER CRUD & SAGA OPERATIONS (/orders)
+### ==============================================================================
+
+### 4.1 [CREATE - CUSTOMER] Place Order (Checkout: 2x Milk + 1x Bread)
+### Saga orchestration: Product Service checks price -> Inventory Service reserves stock
+POST {{baseUrl}}/orders
+Content-Type: application/json
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+{
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 2
+    },
+    {
+      "productId": 2,
+      "quantity": 1
+    }
+  ]
+}
+
+### 4.2 [READ - CUSTOMER] View My Own Order History
+GET {{baseUrl}}/orders/my
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+### 4.3 [READ ALL - ADMIN] View All Orders Across All Customers
+GET {{baseUrl}}/orders
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### 4.4 [READ BY ID] View Specific Order by ID (Order 1)
+GET {{baseUrl}}/orders/1
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+### 4.5 [UPDATE / SAGA - CANCEL] Cancel Order 1 (Compensation: Releases stock back)
+POST {{baseUrl}}/orders/1/cancel
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+### 4.6 [DELETE - ADMIN] Delete Order by ID (Optional test)
+DELETE {{baseUrl}}/orders/999
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+
+### ==============================================================================
+### 5. STOCK NOTIFICATION CRUD OPERATIONS (/notifications)
+### ==============================================================================
+
+### 5.1 [CREATE - SIMULATION] Trigger Low Stock Alert for Product 1 (Remaining: 4 <= 10)
+POST {{baseUrl}}/notifications/trigger-low-stock
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "productName": "A2 Fresh Whole Milk 1L",
+  "currentQuantity": 4,
+  "threshold": 10
+}
+
+### 5.2 [CREATE - CUSTOMER] Subscribe to "Notify Me When Refilled" for Product 1
+POST {{baseUrl}}/notifications/subscribe
+Content-Type: application/json
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+{
+  "productId": 1
+}
+
+### 5.3 [READ ALL - ADMIN] View All Notification & Refill Logs
+GET {{baseUrl}}/notifications
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### 5.4 [READ ACTIVE - ADMIN] View Only Active (Unresolved) Low Stock Alerts
+GET {{baseUrl}}/notifications/active
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### 5.5 [READ SUBSCRIPTIONS - CUSTOMER] View My Active Refill Subscriptions
+GET {{baseUrl}}/notifications/subscriptions/my
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+### 5.6 [UPDATE - ADMIN] Acknowledge Refill Alert (ID: 1)
+PUT {{baseUrl}}/notifications/1/acknowledge
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### 5.7 [UPDATE / RESOLVE - RESTOCK] Trigger Stock Replenished (Resolves alerts + notifies subscribers)
+POST {{baseUrl}}/notifications/trigger-restocked
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "newQuantity": 100
+}
+
+### 5.8 [DELETE - ADMIN] Delete Notification by ID (Optional test)
+DELETE {{baseUrl}}/notifications/999
+Authorization: Bearer {{adminLogin.response.body.token}}

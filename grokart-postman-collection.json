@@ -1,0 +1,745 @@
+{
+	"info": {
+		"_postman_id": "grokart-microservices-suite-2026",
+		"name": "GroKart Microservices Test Suite",
+		"description": "Comprehensive Postman test collection with full CRUD for GroKart (Gateway, Eureka, Users, Products, Inventory, Orders, StockRefillNotification)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "eurekaUrl",
+			"value": "http://localhost:9000",
+			"type": "string"
+		},
+		{
+			"key": "adminToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "customerToken",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "0. Eureka Service Discovery",
+			"item": [
+				{
+					"name": "Check Eureka Registered Apps",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{eurekaUrl}}/eureka/apps",
+							"host": ["{{eurekaUrl}}"],
+							"path": ["eureka", "apps"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "1. User CRUD (/auth, /users)",
+			"item": [
+				{
+					"name": "1.1 [CREATE] Register Admin User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"GroKart Admin\",\n  \"email\": \"admin@grokart.com\",\n  \"password\": \"Admin@123\",\n  \"role\": \"ADMIN\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "1.2 [CREATE] Register Customer User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Rahul Customer\",\n  \"email\": \"rahul@grokart.com\",\n  \"password\": \"Customer@123\",\n  \"role\": \"CUSTOMER\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "1.3 [AUTH] Login as Admin (Auto-saves adminToken)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.collectionVariables.set(\"adminToken\", jsonData.token);",
+									"    console.log(\"Saved adminToken: \" + jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"admin@grokart.com\",\n  \"password\": \"Admin@123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "1.4 [AUTH] Login as Customer (Auto-saves customerToken)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.collectionVariables.set(\"customerToken\", jsonData.token);",
+									"    console.log(\"Saved customerToken: \" + jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"rahul@grokart.com\",\n  \"password\": \"Customer@123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "1.5 [READ ALL - ADMIN] Get All Registered Users",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": ["{{baseUrl}}"],
+							"path": ["users"]
+						}
+					}
+				},
+				{
+					"name": "1.6 [READ BY ID] Get User by ID (1)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", "1"]
+						}
+					}
+				},
+				{
+					"name": "1.7 [UPDATE - ADMIN] Update User Details (User 2)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Rahul Sharma (Updated)\",\n  \"role\": \"CUSTOMER\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/2",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", "2"]
+						}
+					}
+				},
+				{
+					"name": "1.8 [DELETE - ADMIN] Delete User (User 999)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/999",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", "999"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Product CRUD (/products)",
+			"item": [
+				{
+					"name": "2.1 [CREATE - ADMIN] Create Product 1 (Milk)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"A2 Fresh Whole Milk 1L\",\n  \"category\": \"Dairy\",\n  \"price\": 65.00,\n  \"stockQuantity\": 50\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/products",
+							"host": ["{{baseUrl}}"],
+							"path": ["products"]
+						}
+					}
+				},
+				{
+					"name": "2.2 [CREATE - ADMIN] Create Product 2 (Bread)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Artisan Multigrain Bread 400g\",\n  \"category\": \"Bakery\",\n  \"price\": 45.00,\n  \"stockQuantity\": 30\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/products",
+							"host": ["{{baseUrl}}"],
+							"path": ["products"]
+						}
+					}
+				},
+				{
+					"name": "2.3 [READ ALL] View All Products",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customerToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/products",
+							"host": ["{{baseUrl}}"],
+							"path": ["products"]
+						}
+					}
+				},
+				{
+					"name": "2.4 [READ BY ID] View Product by ID (1)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customerToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/products/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["products", "1"]
+						}
+					}
+				},
+				{
+					"name": "2.5 [UPDATE - ADMIN] Update Product (1)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"A2 Fresh Whole Milk 1L (Organic)\",\n  \"category\": \"Dairy\",\n  \"price\": 68.00,\n  \"stockQuantity\": 60\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/products/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["products", "1"]
+						}
+					}
+				},
+				{
+					"name": "2.6 [DELETE - ADMIN] Delete Product (999)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/products/999",
+							"host": ["{{baseUrl}}"],
+							"path": ["products", "999"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Inventory CRUD (/inventory)",
+			"item": [
+				{
+					"name": "3.1 [CREATE - ADMIN] Initialize Stock for Product 1",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productId\": 1,\n  \"availableQuantity\": 100\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/inventory",
+							"host": ["{{baseUrl}}"],
+							"path": ["inventory"]
+						}
+					}
+				},
+				{
+					"name": "3.2 [CREATE - ADMIN] Initialize Stock for Product 2",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productId\": 2,\n  \"availableQuantity\": 50\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/inventory",
+							"host": ["{{baseUrl}}"],
+							"path": ["inventory"]
+						}
+					}
+				},
+				{
+					"name": "3.3 [READ ALL - ADMIN] View All Inventory Records",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/inventory",
+							"host": ["{{baseUrl}}"],
+							"path": ["inventory"]
+						}
+					}
+				},
+				{
+					"name": "3.4 [READ BY ID] Check Stock for Product 1",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customerToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/inventory/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["inventory", "1"]
+						}
+					}
+				},
+				{
+					"name": "3.5 [UPDATE - ADMIN] Restock Inventory for Product 1",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"availableQuantity\": 120\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/inventory/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["inventory", "1"]
+						}
+					}
+				},
+				{
+					"name": "3.6 [DELETE - ADMIN] Delete Inventory (999)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/inventory/999",
+							"host": ["{{baseUrl}}"],
+							"path": ["inventory", "999"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Order CRUD & Saga (/orders)",
+			"item": [
+				{
+					"name": "4.1 [CREATE - CUSTOMER] Place Order (Milk x2 + Bread x1)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customerToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 2\n    },\n    {\n      \"productId\": 2,\n      \"quantity\": 1\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/orders",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders"]
+						}
+					}
+				},
+				{
+					"name": "4.2 [READ ALL - ADMIN] View All Orders Across Customers",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/orders",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders"]
+						}
+					}
+				},
+				{
+					"name": "4.3 [READ - CUSTOMER] View My Order History",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customerToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/orders/my",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders", "my"]
+						}
+					}
+				},
+				{
+					"name": "4.4 [READ BY ID] View Order by ID (1)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customerToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/orders/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders", "1"]
+						}
+					}
+				},
+				{
+					"name": "4.5 [UPDATE / SAGA - CANCEL] Cancel Order 1",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customerToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/orders/1/cancel",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders", "1", "cancel"]
+						}
+					}
+				},
+				{
+					"name": "4.6 [DELETE - ADMIN] Delete Order (999)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/orders/999",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders", "999"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Notification CRUD (/notifications)",
+			"item": [
+				{
+					"name": "5.1 [CREATE - SIMULATION] Trigger Low Stock Alert",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productId\": 1,\n  \"productName\": \"A2 Fresh Whole Milk 1L\",\n  \"currentQuantity\": 4,\n  \"threshold\": 10\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/notifications/trigger-low-stock",
+							"host": ["{{baseUrl}}"],
+							"path": ["notifications", "trigger-low-stock"]
+						}
+					}
+				},
+				{
+					"name": "5.2 [CREATE - CUSTOMER] Subscribe to Back-in-Stock",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customerToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productId\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/notifications/subscribe",
+							"host": ["{{baseUrl}}"],
+							"path": ["notifications", "subscribe"]
+						}
+					}
+				},
+				{
+					"name": "5.3 [READ ALL - ADMIN] View All Notifications",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/notifications",
+							"host": ["{{baseUrl}}"],
+							"path": ["notifications"]
+						}
+					}
+				},
+				{
+					"name": "5.4 [READ ACTIVE - ADMIN] View Active Stock Alerts",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/active",
+							"host": ["{{baseUrl}}"],
+							"path": ["notifications", "active"]
+						}
+					}
+				},
+				{
+					"name": "5.5 [UPDATE - ADMIN] Acknowledge Refill Alert (1)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/1/acknowledge",
+							"host": ["{{baseUrl}}"],
+							"path": ["notifications", "1", "acknowledge"]
+						}
+					}
+				},
+				{
+					"name": "5.6 [DELETE - ADMIN] Delete Notification (999)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/999",
+							"host": ["{{baseUrl}}"],
+							"path": ["notifications", "999"]
+						}
+					}
+				}
+			]
+		}
+	]
+}
