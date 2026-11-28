@@ -1,5 +1,5 @@
 /**
- * FreshCart Logistics — Centralized API Client
+ * GroKart Logistics — Centralized API Client
  * Connects directly through the API Gateway (port 8080 or Vite proxy)
  */
 
@@ -54,7 +54,6 @@ async function request(endpoint, options = {}) {
 
     // If 401 Unauthorized, maybe token expired
     if (res.status === 401) {
-      // Clear token if it was an authenticated endpoint
       if (token && !endpoint.startsWith('/auth/')) {
         console.warn('Authentication expired or invalid');
       }
@@ -189,6 +188,13 @@ export const inventoryApi = {
       body: JSON.stringify(inventory),
     });
   },
+
+  // DELETE /inventory/:productId -> void (ADMIN only)
+  delete(productId) {
+    return request(`/inventory/${productId}`, {
+      method: 'DELETE',
+    });
+  },
 };
 
 /* ==================== ORDERS API ==================== */
@@ -244,6 +250,61 @@ export const usersApi = {
   getById(id) {
     return request(`/users/${id}`);
   },
+
+  // PUT /users/:id -> User (ADMIN only)
+  update(id, userData) {
+    return request(`/users/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(userData),
+    });
+  },
+
+  // DELETE /users/:id (ADMIN only)
+  delete(id) {
+    return request(`/users/${id}`, {
+      method: 'DELETE',
+    });
+  },
+};
+
+/* ==================== NOTIFICATIONS API ==================== */
+export const notificationsApi = {
+  // GET /notifications -> List<StockNotification> (ADMIN only)
+  getAll() {
+    return request('/notifications');
+  },
+
+  // GET /notifications/active -> List<StockNotification> (ADMIN only)
+  getActive() {
+    return request('/notifications/active');
+  },
+
+  // PUT /notifications/:id/acknowledge -> StockNotification (ADMIN only)
+  acknowledge(id) {
+    return request(`/notifications/${id}/acknowledge`, {
+      method: 'PUT',
+    });
+  },
+
+  // DELETE /notifications/:id -> void (ADMIN only)
+  delete(id) {
+    return request(`/notifications/${id}`, {
+      method: 'DELETE',
+    });
+  },
+
+  // POST /notifications/subscribe -> StockSubscription (CUSTOMER)
+  subscribe(productId) {
+    return request('/notifications/subscribe', {
+      method: 'POST',
+      body: JSON.stringify({ productId }),
+    });
+  },
+
+  // GET /notifications/subscriptions/my -> List<StockSubscription> (CUSTOMER)
+  getMySubscriptions() {
+    return request('/notifications/subscriptions/my');
+  },
 };
 
 /* ==================== HEALTH / GATEWAY CHECK ==================== */
@@ -254,7 +315,7 @@ export async function checkGatewayHealth() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: '__ping__', password: '' }),
     });
-    // Even if it returns 200 with { status: "error", message: "Invalid credentials" }, it means Gateway is responding!
+    // Status 200, 400, or 401 indicates Gateway is alive and responding
     return res.status === 200 || res.status === 400 || res.status === 401;
   } catch {
     return false;

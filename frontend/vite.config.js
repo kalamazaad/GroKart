@@ -30,6 +30,11 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           secure: false,
         },
+        '/notifications': {
+          target: targetBackend,
+          changeOrigin: true,
+          secure: false,
+        },
         '/users': {
           target: targetBackend,
           changeOrigin: true,

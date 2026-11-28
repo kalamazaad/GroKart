@@ -10,6 +10,7 @@ import AdminProducts from './components/AdminProducts';
 import AdminInventory from './components/AdminInventory';
 import AdminOrders from './components/AdminOrders';
 import AdminUsers from './components/AdminUsers';
+import AdminNotifications from './components/AdminNotifications';
 import AuthModal from './components/AuthModal';
 import Toast from './components/Toast';
 import { checkGatewayHealth, TARGET_BACKEND } from './services/api';
@@ -40,7 +41,7 @@ function AppContent() {
         setActiveTab('products');
       }
     } else if (isCustomer) {
-      if (['products', 'inventory', 'all-orders', 'users'].includes(activeTab)) {
+      if (['products', 'inventory', 'notifications', 'all-orders', 'users'].includes(activeTab)) {
         setActiveTab('catalog');
       }
     }
@@ -121,6 +122,9 @@ function AppContent() {
                 {activeTab === 'inventory' && (
                   <AdminInventory onNotify={showToast} />
                 )}
+                {activeTab === 'notifications' && (
+                  <AdminNotifications onNotify={showToast} />
+                )}
                 {activeTab === 'all-orders' && (
                   <AdminOrders onNotify={showToast} />
                 )}
@@ -160,7 +164,7 @@ function AppContent() {
           <div className="flex items-center gap-4 text-slate-400 font-medium">
             <span>Target: {TARGET_BACKEND}</span>
             <span>•</span>
-            <span>PostgreSQL: freshcart_logistics</span>
+            <span>PostgreSQL: grokart</span>
           </div>
         </div>
       </footer>
