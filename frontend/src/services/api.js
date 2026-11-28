@@ -1,5 +1,5 @@
 /**
- * GroKart Logistics — Centralized API Client
+ * GroKart Logistics & Prime Marketplace — Centralized API Client
  * Connects directly through the API Gateway (port 8080 or Vite proxy)
  */
 
@@ -84,7 +84,6 @@ async function request(endpoint, options = {}) {
 
     return data;
   } catch (err) {
-    // Check if network error (Backend unreachable)
     if (err.name === 'TypeError' && err.message.includes('fetch')) {
       const isRender = TARGET_BACKEND.includes('onrender.com');
       const renderNote = isRender
@@ -181,7 +180,7 @@ export const inventoryApi = {
     });
   },
 
-  // PUT /inventory/:productId -> Inventory (ADMIN only)
+  // PUT /inventory/:productId -> Inventory (ADMIN only - triggers refill notification if restocked)
   update(productId, inventory) {
     return request(`/inventory/${productId}`, {
       method: 'PUT',
@@ -293,6 +292,22 @@ export const notificationsApi = {
     });
   },
 
+  // POST /notifications/trigger-low-stock (ADMIN / Test simulation)
+  triggerLowStock(productId, currentQuantity, threshold, productName) {
+    return request('/notifications/trigger-low-stock', {
+      method: 'POST',
+      body: JSON.stringify({ productId, currentQuantity, threshold, productName }),
+    });
+  },
+
+  // POST /notifications/trigger-restocked (ADMIN / Test simulation)
+  triggerRestocked(productId, newQuantity) {
+    return request('/notifications/trigger-restocked', {
+      method: 'POST',
+      body: JSON.stringify({ productId, newQuantity }),
+    });
+  },
+
   // POST /notifications/subscribe -> StockSubscription (CUSTOMER)
   subscribe(productId) {
     return request('/notifications/subscribe', {
@@ -315,7 +330,6 @@ export async function checkGatewayHealth() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: '__ping__', password: '' }),
     });
-    // Status 200, 400, or 401 indicates Gateway is alive and responding
     return res.status === 200 || res.status === 400 || res.status === 401;
   } catch {
     return false;

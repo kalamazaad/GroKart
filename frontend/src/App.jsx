@@ -69,7 +69,7 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f4f6fb] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#f8fafc] text-slate-900 font-sans">
       {/* Gateway status banner if disconnected */}
       <StatusBanner
         isOnline={isGatewayOnline}
@@ -89,7 +89,7 @@ function AppContent() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {!isAuthenticated ? (
           <AuthModal onNotify={showToast} />
         ) : (
@@ -129,7 +129,7 @@ function AppContent() {
                   <AdminOrders onNotify={showToast} />
                 )}
                 {activeTab === 'users' && (
-                  <AdminUsers />
+                  <AdminUsers onNotify={showToast} />
                 )}
               </>
             )}
@@ -153,18 +153,18 @@ function AppContent() {
       {/* Floating Toast */}
       <Toast toast={toast} onClose={() => setToast(null)} />
 
-      {/* Blinkit-style clean Footer */}
-      <footer className="bg-white border-t border-[#e8e8e8] mt-auto py-6">
+      {/* Modern E-Commerce Footer */}
+      <footer className="bg-white border-t border-slate-200 mt-auto py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex items-center gap-2">
-            <span className="font-black text-slate-900 tracking-tight">GroKart</span>
+            <span className="font-black text-slate-900 tracking-tight text-sm">GroKart Prime</span>
             <span>·</span>
-            <span>Instant 10-Minute Dark-Store Fulfillment</span>
+            <span>Curated E-Commerce Marketplace & Automated Inventory Dispatch</span>
           </div>
-          <div className="flex items-center gap-4 text-slate-400 font-medium">
-            <span>Target: {TARGET_BACKEND}</span>
+          <div className="flex items-center gap-4 text-slate-400 font-medium font-mono text-[11px]">
+            <span>Gateway: {TARGET_BACKEND}</span>
             <span>•</span>
-            <span>PostgreSQL: grokart</span>
+            <span>Database: PostgreSQL (grokart)</span>
           </div>
         </div>
       </footer>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Store, Shield, User, AlertCircle, Loader2, ArrowRight, Clock, Zap } from 'lucide-react';
+import { Shield, User, AlertCircle, Loader2, ArrowRight, Sparkles, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function AuthModal({ onNotify }) {
@@ -19,11 +19,11 @@ export default function AuthModal({ onNotify }) {
   const handleDemoFill = (role) => {
     setTab('login');
     if (role === 'ADMIN') {
-      setLoginEmail('admin@freshcart.com');
-      setLoginPassword('pass123');
+      setLoginEmail('admin@grokart.com');
+      setLoginPassword('Admin@123');
     } else {
-      setLoginEmail('jane@example.com');
-      setLoginPassword('pass123');
+      setLoginEmail('rahul@grokart.com');
+      setLoginPassword('Customer@123');
     }
   };
 
@@ -34,7 +34,7 @@ export default function AuthModal({ onNotify }) {
       if (onNotify) {
         onNotify({
           type: 'success',
-          message: `Welcome back to GroKart, ${u.email}!`,
+          message: `Authenticated as ${u.email} (${u.role})`,
         });
       }
     } catch {
@@ -49,7 +49,7 @@ export default function AuthModal({ onNotify }) {
       if (onNotify) {
         onNotify({
           type: 'success',
-          message: `Account created! Welcome to GroKart, ${u.email}`,
+          message: `Account created successfully! Welcome to GroKart Prime.`,
         });
       }
     } catch {
@@ -58,228 +58,212 @@ export default function AuthModal({ onNotify }) {
   };
 
   return (
-    <div className="max-w-md mx-auto my-8 bg-white rounded-3xl border border-[#e8e8e8] shadow-xl overflow-hidden">
-      
-      {/* Brand Header (Blinkit Yellow & Green) */}
-      <div className="bg-[#f8cb46] p-7 text-center text-slate-900 relative">
-        <div className="inline-block bg-white text-black font-black text-3xl tracking-tighter px-4 py-1.5 rounded-2xl shadow-xs mb-2">
-          Gro<span className="text-[#0c831f]">Kart</span>
-        </div>
-        <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-900 mt-1">
-          <Clock className="w-3.5 h-3.5 text-[#0c831f]" />
-          <span>India's 10-Minute Automated Fulfillment</span>
+    <div className="max-w-md mx-auto my-8">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xl overflow-hidden">
+        
+        {/* Brand Header */}
+        <div className="p-8 pb-6 text-center bg-gradient-to-b from-indigo-50/60 to-white">
+          <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-700 to-violet-800 text-white font-black text-2xl flex items-center justify-center shadow-lg shadow-indigo-600/30">
+            G
+          </div>
+          <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+            GroKart Prime Marketplace
+          </h2>
+          <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
+            Sign in with JWT authentication to manage retail orders, warehouse stock, and low-inventory alerts.
+          </p>
+
+          {/* Quick Demo Credentials Buttons */}
+          <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-center gap-2">
+            <span className="text-[11px] font-bold text-slate-400">Demo Logins:</span>
+            <button
+              type="button"
+              onClick={() => handleDemoFill('ADMIN')}
+              className="px-2.5 py-1 text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg transition-colors cursor-pointer"
+            >
+              Store Admin
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDemoFill('CUSTOMER')}
+              className="px-2.5 py-1 text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg transition-colors cursor-pointer"
+            >
+              Customer
+            </button>
+          </div>
         </div>
 
         {/* Tab switch */}
-        <div className="flex bg-black/10 p-1 rounded-xl mt-5 text-xs font-bold">
+        <div className="flex border-b border-slate-100 px-6">
           <button
-            type="button"
             onClick={() => {
               setTab('login');
               setAuthError(null);
             }}
-            className={`flex-1 py-2 rounded-lg transition-all ${
-              tab === 'login' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-800 hover:text-black'
+            className={`flex-1 py-3 text-xs font-bold transition-all border-b-2 cursor-pointer ${
+              tab === 'login'
+                ? 'border-indigo-600 text-indigo-600'
+                : 'border-transparent text-slate-400 hover:text-slate-600'
             }`}
           >
             Sign In
           </button>
           <button
-            type="button"
             onClick={() => {
               setTab('register');
               setAuthError(null);
             }}
-            className={`flex-1 py-2 rounded-lg transition-all ${
-              tab === 'register' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-800 hover:text-black'
+            className={`flex-1 py-3 text-xs font-bold transition-all border-b-2 cursor-pointer ${
+              tab === 'register'
+                ? 'border-indigo-600 text-indigo-600'
+                : 'border-transparent text-slate-400 hover:text-slate-600'
             }`}
           >
             Create Account
           </button>
         </div>
-      </div>
 
-      <div className="p-7 space-y-5">
-        {/* Quick Demo Autofill Pills */}
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
-          <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-2">
-            One-Click Demo Credentials
-          </span>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleDemoFill('CUSTOMER')}
-              className="flex items-center justify-center gap-1.5 py-2 px-2 bg-white hover:bg-emerald-50 hover:text-[#0c831f] hover:border-emerald-300 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition-colors shadow-2xs"
-            >
-              <User className="w-3.5 h-3.5 text-[#0c831f]" />
-              Customer Demo
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDemoFill('ADMIN')}
-              className="flex items-center justify-center gap-1.5 py-2 px-2 bg-white hover:bg-blue-50 hover:text-blue-800 hover:border-blue-300 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition-colors shadow-2xs"
-            >
-              <Shield className="w-3.5 h-3.5 text-blue-600" />
-              Admin Demo
-            </button>
-          </div>
-        </div>
-
-        {/* Error Alert */}
-        {authError && (
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <span className="font-bold">Error:</span> {authError}
+        {/* Form Body */}
+        <div className="p-6">
+          {authError && (
+            <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs font-medium text-rose-700 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
+              <span>{authError}</span>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Login Form */}
-        {tab === 'login' ? (
-          <form onSubmit={handleLoginSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Email Address
-              </label>
-              <input
-                type="email"
-                required
-                placeholder="e.g. jane@example.com"
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-[#e8e8e8] focus:border-[#0c831f] rounded-xl focus:outline-none focus:bg-white transition-all font-medium text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Password
-              </label>
-              <input
-                type="password"
-                required
-                placeholder="••••••••"
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-[#e8e8e8] focus:border-[#0c831f] rounded-xl focus:outline-none focus:bg-white transition-all font-medium text-slate-900"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 px-4 bg-[#0c831f] hover:bg-[#076116] text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-xs disabled:opacity-50 active:scale-99"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Signing In...</span>
-                </>
-              ) : (
-                <>
-                  <span>Sign In to GroKart</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </form>
-        ) : (
-          /* Register Form */
-          <form onSubmit={handleRegisterSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Full Name
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Jane Shopper"
-                value={regName}
-                onChange={(e) => setRegName(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-[#e8e8e8] focus:border-[#0c831f] rounded-xl focus:outline-none focus:bg-white transition-all font-medium text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Email Address
-              </label>
-              <input
-                type="email"
-                required
-                placeholder="jane@example.com"
-                value={regEmail}
-                onChange={(e) => setRegEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-[#e8e8e8] focus:border-[#0c831f] rounded-xl focus:outline-none focus:bg-white transition-all font-medium text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Password
-              </label>
-              <input
-                type="password"
-                required
-                placeholder="••••••••"
-                value={regPassword}
-                onChange={(e) => setRegPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-[#e8e8e8] focus:border-[#0c831f] rounded-xl focus:outline-none focus:bg-white transition-all font-medium text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Role
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setRegRole('CUSTOMER')}
-                  className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                    regRole === 'CUSTOMER'
-                      ? 'bg-emerald-50 text-[#0c831f] border-[#0c831f] ring-2 ring-emerald-500/20'
-                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                  }`}
-                >
-                  <User className="w-3.5 h-3.5" />
-                  CUSTOMER
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRegRole('ADMIN')}
-                  className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                    regRole === 'ADMIN'
-                      ? 'bg-blue-50 text-blue-800 border-blue-400 ring-2 ring-blue-500/20'
-                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                  }`}
-                >
-                  <Shield className="w-3.5 h-3.5" />
-                  ADMIN
-                </button>
+          {tab === 'login' ? (
+            <form onSubmit={handleLoginSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Email Address
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="email"
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    placeholder="admin@grokart.com"
+                    required
+                    className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 font-medium"
+                  />
+                </div>
               </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 px-4 bg-[#0c831f] hover:bg-[#076116] text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-xs disabled:opacity-50 active:scale-99"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Registering...</span>
-                </>
-              ) : (
-                <>
-                  <span>Create GroKart Account</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </form>
-        )}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="password"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="••••••••"
+                    required
+                    className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 font-medium"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-md shadow-indigo-600/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Signing In...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Sign In to GroKart</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  value={regName}
+                  onChange={(e) => setRegName(e.target.value)}
+                  placeholder="e.g. Sarah Connor"
+                  required
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  value={regEmail}
+                  onChange={(e) => setRegEmail(e.target.value)}
+                  placeholder="sarah@example.com"
+                  required
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  value={regPassword}
+                  onChange={(e) => setRegPassword(e.target.value)}
+                  placeholder="Min 6 characters"
+                  required
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Account Role
+                </label>
+                <select
+                  value={regRole}
+                  onChange={(e) => setRegRole(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 font-medium cursor-pointer"
+                >
+                  <option value="CUSTOMER">Customer (Browse, Purchase, Order Tracking)</option>
+                  <option value="ADMIN">Administrator (Catalog, Stock, Alerts, Users)</option>
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-md shadow-indigo-600/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Creating Account...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Register Account</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );
