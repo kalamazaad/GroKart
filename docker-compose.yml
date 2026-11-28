@@ -1,0 +1,215 @@
+services:
+  # --------------------------------------------------------------------------
+  # 1. PostgreSQL Database
+  # --------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: grokart-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: grokart
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Abdul@7890
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d grokart"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - grokart-net
+
+  # --------------------------------------------------------------------------
+  # 2. Eureka Service Discovery Registry
+  # --------------------------------------------------------------------------
+  eureka:
+    build:
+      context: ./eurekaserver
+      dockerfile: Dockerfile
+    container_name: grokart-eureka
+    restart: always
+    ports:
+      - "9000:9000"
+    environment:
+      SERVER_PORT: 9000
+      SPRING_APPLICATION_NAME: eureka-server
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:9000/actuator/health || exit 0"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - grokart-net
+
+  # --------------------------------------------------------------------------
+  # 3. User Identity & JWT Authentication Service
+  # --------------------------------------------------------------------------
+  userservice:
+    build:
+      context: ./userservice
+      dockerfile: Dockerfile
+    container_name: grokart-userservice
+    restart: always
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/grokart
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: Abdul@7890
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:9000/eureka/
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka:
+        condition: service_started
+    networks:
+      - grokart-net
+
+  # --------------------------------------------------------------------------
+  # 4. Product Catalog Microservice
+  # --------------------------------------------------------------------------
+  productservice:
+    build:
+      context: ./productservice
+      dockerfile: Dockerfile
+    container_name: grokart-productservice
+    restart: always
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/grokart
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: Abdul@7890
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:9000/eureka/
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka:
+        condition: service_started
+    networks:
+      - grokart-net
+
+  # --------------------------------------------------------------------------
+  # 5. Order Management Microservice
+  # --------------------------------------------------------------------------
+  orderservice:
+    build:
+      context: ./orderservice
+      dockerfile: Dockerfile
+    container_name: grokart-orderservice
+    restart: always
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/grokart
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: Abdul@7890
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:9000/eureka/
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka:
+        condition: service_started
+    networks:
+      - grokart-net
+
+  # --------------------------------------------------------------------------
+  # 6. Inventory Tracking Microservice
+  # --------------------------------------------------------------------------
+  inventoryservice:
+    build:
+      context: ./inventoryservice
+      dockerfile: Dockerfile
+    container_name: grokart-inventoryservice
+    restart: always
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/grokart
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: Abdul@7890
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:9000/eureka/
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka:
+        condition: service_started
+    networks:
+      - grokart-net
+
+  # --------------------------------------------------------------------------
+  # 7. Stock Refill & Low Stock Notifications Microservice
+  # --------------------------------------------------------------------------
+  stockrefillnotificationservice:
+    build:
+      context: ./stockrefillnotificationservice
+      dockerfile: Dockerfile
+    container_name: grokart-notificationservice
+    restart: always
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/grokart
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: Abdul@7890
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:9000/eureka/
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka:
+        condition: service_started
+    networks:
+      - grokart-net
+
+  # --------------------------------------------------------------------------
+  # 8. Spring Cloud API Gateway
+  # --------------------------------------------------------------------------
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: grokart-gateway
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: 8080
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:9000/eureka/
+    depends_on:
+      eureka:
+        condition: service_started
+    networks:
+      - grokart-net
+
+  # --------------------------------------------------------------------------
+  # 9. React E-Commerce Frontend + Nginx Reverse Proxy
+  # --------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: grokart-frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - gateway
+    networks:
+      - grokart-net
+
+networks:
+  grokart-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
