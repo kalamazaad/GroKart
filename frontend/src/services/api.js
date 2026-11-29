@@ -238,6 +238,52 @@ export const ordersApi = {
   },
 };
 
+/* ==================== CART API ==================== */
+export const cartApi = {
+  // GET /cart -> CartSummaryDto
+  getCart() {
+    return request('/cart');
+  },
+
+  // POST /cart/items -> CartSummaryDto
+  addItem(productId, quantity = 1, productName = '', price = null, category = '') {
+    return request('/cart/items', {
+      method: 'POST',
+      body: JSON.stringify({ productId, quantity, productName, price, category }),
+    });
+  },
+
+  // PUT /cart/items/:productId -> CartSummaryDto
+  updateQuantity(productId, quantity) {
+    return request(`/cart/items/${productId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ quantity }),
+    });
+  },
+
+  // DELETE /cart/items/:productId -> CartSummaryDto
+  removeItem(productId) {
+    return request(`/cart/items/${productId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  // DELETE /cart -> void
+  clearCart() {
+    return request('/cart', {
+      method: 'DELETE',
+    });
+  },
+
+  // POST /cart/sync -> CartSummaryDto
+  syncCart(items) {
+    return request('/cart/sync', {
+      method: 'POST',
+      body: JSON.stringify(items),
+    });
+  },
+};
+
 /* ==================== USERS API ==================== */
 export const usersApi = {
   // GET /users -> List<User> (ADMIN only)

@@ -20,6 +20,11 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           secure: false,
         },
+        '/cart': {
+          target: targetBackend,
+          changeOrigin: true,
+          secure: false,
+        },
         '/orders': {
           target: targetBackend,
           changeOrigin: true,

@@ -171,7 +171,32 @@ services:
       - grokart-net
 
   # --------------------------------------------------------------------------
-  # 8. Spring Cloud API Gateway
+  # 8. Shopping Cart Microservice
+  # --------------------------------------------------------------------------
+  cartservice:
+    build:
+      context: ./cartservice
+      dockerfile: Dockerfile
+    container_name: grokart-cartservice
+    restart: always
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/grokart
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: Abdul@7890
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:9000/eureka/
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka:
+        condition: service_started
+    networks:
+      - grokart-net
+
+  # --------------------------------------------------------------------------
+  # 9. Spring Cloud API Gateway
   # --------------------------------------------------------------------------
   gateway:
     build:
@@ -191,7 +216,7 @@ services:
       - grokart-net
 
   # --------------------------------------------------------------------------
-  # 9. React E-Commerce Frontend + Nginx Reverse Proxy
+  # 10. React E-Commerce Frontend + Nginx Reverse Proxy
   # --------------------------------------------------------------------------
   frontend:
     build:
